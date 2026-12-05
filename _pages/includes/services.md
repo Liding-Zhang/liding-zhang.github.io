@@ -19,6 +19,7 @@
 - IEEE Robotics and Automation Letters (RA-L),
 - IEEE Transactions on Neural Networks and Learning Systems (TNNLS),
 - IEEE Transactions on Cognitive and Developmental Systems (TCDS),
+- Engineering Applications of Artificial Intelligence (EAAI),
 - Robotics and Autonomous Systems,
 - Autonomous Robots,
 - International Journal of Intelligent Robotics and Applications,
