@@ -50,7 +50,7 @@
   </div>
   <div class="demo-item">
     <img src="files/gif/pddl.gif" alt="demo4">
-    <p>Collaborating with <a href="https://www.professoren.tum.de/vogel-heuser-birgit" target="_blank"><b>Prof. Birgit Vogel-Heuser</b></a> on ontology-based intrologistic assembly planning</p>
+    <p>Collaborating with <a href="https://www.professoren.tum.de/vogel-heuser-birgit" target="_blank"><b>Prof. Birgit Vogel-Heuser</b></a> on ontology-based intralogistics assembly planning</p>
   </div>
   <div class="demo-item">
     <img src="files/gif/darko_cable.gif" alt="demo5">

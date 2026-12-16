@@ -2,7 +2,7 @@
 
 **Editor**:
 
-- 2026 Springe Nature - Journal of Intelligent & Robotic Systems [(Topic: Robotic Autonomy in Uncertain and Dynamic Environments.)](https://link.springer.com/collections/dhdjefjfjb)
+- 2026 Springer Nature - Journal of Intelligent & Robotic Systems [(Topic: Robotic Autonomy in Uncertain and Dynamic Environments.)](https://link.springer.com/collections/dhdjefjfjb)
 
 **Chair**: 
 

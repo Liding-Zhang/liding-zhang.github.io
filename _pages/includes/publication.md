@@ -107,7 +107,7 @@
 [[doi](https://doi.org/10.1109/IROS60139.2025.11246858)]
 
 
-31. **Deep Fuzzy Optimization for Batch-Size and Nearest Neighbors in Optimal Robot Motion Planning** 
+3. **Deep Fuzzy Optimization for Batch-Size and Nearest Neighbors in Optimal Robot Motion Planning** 
 <br /><u>Liding Zhang</u>, Qiyang Zong, Yu Zhang, Zhenshan Bing, Alois Knoll
 <br /> **IEEE CBS 2025**
 [[arXiv](https://arxiv.org/pdf/2508.20884)] 
