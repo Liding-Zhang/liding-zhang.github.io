@@ -23,7 +23,7 @@ baidu_site_verification  :  # get baidu_site_verification from https://ziyuan.ba
 author:
   name             : "Dr. rer. nat.<br>Liding Zhang"
   avatar           : "images/rectangle.jpg"
-  bio              : "Techinical University of Munich (TUM)"
+  bio              : "Technical University of Munich (TUM)"
   location         : "Munich, Germany"
   employer         : #"Research Assistant"
   pubmed           : 
