@@ -22,6 +22,7 @@
 - IEEE Transactions on Industrial Electronics (TIE),
 - IEEE Transactions on Industrial Informatics (TII),
 - IEEE Internet of Things Journal (IoT),
+- Journal of Field Robotics (JFR),
 - Engineering Applications of Artificial Intelligence (EAAI),
 - Robotics and Autonomous Systems,
 - Autonomous Robots,
