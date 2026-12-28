@@ -5,7 +5,11 @@
 <div itemscope itemtype="http://schema.org/Person" class="profile_box">
 
   <div class="author__avatar">
-    <img src="{{ author.avatar }}" class="author__avatar" alt="{{ author.name }}">
+    <img src="{{ author.avatar }}" class="author__avatar" alt="{{ author.name | strip_html | escape }}"
+         {% if author.avatar == "images/rectangle.jpg" %}
+         srcset="images/rectangle-512.jpg 512w, {{ author.avatar }} 1080w"
+         sizes="(max-width: 1023px) 75px, 175px" width="512" height="512"
+         {% endif %}fetchpriority="high">
   </div>
 
   <div class="author__content">

@@ -37,33 +37,33 @@
 
 <div class="demo-grid">
   <div class="demo-item">
-    <img src="files/gif/central.gif" alt="demo1">
+    {% include project-animation.html name="central" width="600" height="338" alt="Small demo section at AI.BAY conference" first_row=true %}
     <p>Small demo section in <u>AI.BAY</u> conference opening at the Deutsches Museum in Munich</p>
   </div>
   <div class="demo-item">
-    <img src="files/gif/collective.gif" alt="demo2">
+    {% include project-animation.html name="collective" width="600" height="338" alt="Collective Learning demonstration at an ICRA talk" first_row=true %}
     <p>Collaborating with <a href="https://www.leopoldina.org/mitgliederverzeichnis/mitglieder/member/Member/show/sami-haddadin/" target="_blank"><b>Prof. Sami Haddadin</b></a> to present Collective Learning at ICRA talk</p>
   </div>
   <div class="demo-item">
-    <img src="files/gif/gearbox.gif" alt="demo3">
+    {% include project-animation.html name="gearbox" width="600" height="338" alt="Robot manipulator assembling a gearbox transmission" first_row=true %}
     <p>Robot manipulator assembling a gearbox transmission using multiple tools</p>
   </div>
   <div class="demo-item">
-    <img src="files/gif/pddl.gif" alt="demo4">
+    {% include project-animation.html name="pddl" width="600" height="338" alt="Ontology-based intralogistics assembly planning demonstration" %}
     <p>Collaborating with <a href="https://www.professoren.tum.de/vogel-heuser-birgit" target="_blank"><b>Prof. Birgit Vogel-Heuser</b></a> on ontology-based intralogistics assembly planning</p>
   </div>
   <div class="demo-item">
-    <img src="files/gif/darko_cable.gif" alt="demo5">
+    {% include project-animation.html name="darko_cable" width="800" height="450" alt="AGV fleet collaborating with a DARKO robot" %}
     <p>Fleet management through <u>multi-robot collaboration</u> with AGVs and DARKO robot</p>
   </div>
   <div class="demo-item">
-    <img src="files/gif/cableRouting.gif" alt="demo6">
+    {% include project-animation.html name="cableRouting" width="600" height="338" alt="Tactile-based cable routing demonstration" %}
     <p>Tactile-based cable routing and force error handling with Kejia Chen and <a href="https://www.ce.cit.tum.de/air/people/prof-dr-ing-habil-alois-knoll/" target="_blank"><b>Prof. Alois Knoll</b></a></p>
   </div>
 </div>
 
 <!-- llm darko -->
-<div class='paper-box'><div class='paper-box-image'><a href="https://drapandiger.github.io/GODHS/"><img src='files/gif/llm_darko.gif' alt="sym" width="100%"></a></div>
+<div class='paper-box'><div class='paper-box-image'><a href="https://drapandiger.github.io/GODHS/">{% include project-animation.html name="llm_darko" alt="Language-enhanced mobile manipulation demonstration" width="800" height="450" %}</a></div>
 <div class='paper-box-text' markdown="1">
 
 <strong style="font-size: 1.1em;">**Language-Enhanced Mobile Manipulation for Efficient Object Search in Indoor Environments**</strong>

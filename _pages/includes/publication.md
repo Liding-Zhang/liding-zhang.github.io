@@ -1,7 +1,10 @@
 # 📝 Selected Publications 
 
 <div style="position: relative; display: inline-block; width: 100%;">
-  <img src="images/one_page_rep.jpg" width="100%" alt="Publication preview"/>
+  <picture>
+    <source srcset="images/one_page_rep-1200.webp" type="image/webp">
+    <img src="images/one_page_rep.jpg" width="1873" height="1057" style="width: 100%; height: auto;" alt="Publication preview" loading="lazy" decoding="async"/>
+  </picture>
 
   <!-- 悬浮在图片上的 PDF 链接 -->
   <a href="/files/Liding_Zhang_Publication_List.pdf" target="_blank" class="pdf-link"
