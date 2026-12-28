@@ -21,14 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r google_scholar_crawler/requirements.txt
       - name: Fetch Scholar profile
-        run: |
-          python -m pip install -r google_scholar_crawler/requirements.txt
-          python google_scholar_crawler/main.py
+        run: python google_scholar_crawler/main.py
       - name: Publish only the generated JSON files
         run: |
           mv google_scholar_crawler/results/*.json "$RUNNER_TEMP/"

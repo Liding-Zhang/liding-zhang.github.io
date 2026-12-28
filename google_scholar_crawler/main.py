@@ -4,8 +4,9 @@ import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import URLError
 from urllib.parse import parse_qs, urlparse
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import yaml
 from bs4 import BeautifulSoup
@@ -59,8 +60,17 @@ def main():
     config = yaml.safe_load((ROOT / "_config.yml").read_text())
     profile = config["author"]["googlescholar"]
     scholar_id = parse_qs(urlparse(profile).query)["user"][0]
-    with urlopen(profile + "&pagesize=100", timeout=20) as response:
-        author = parse_profile(response.read(), scholar_id)
+    request = Request(profile + "&pagesize=100", headers={
+        "User-Agent": "ScholarCitationBadge/1.0 (+https://liding-zhang.github.io/)",
+        "Accept-Language": "en",
+    })
+    try:
+        with urlopen(request, timeout=20) as response:
+            author = parse_profile(response.read(), scholar_id)
+    except (URLError, TimeoutError, ValueError) as error:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error::Scholar refresh failed ({error}). Previous data retained.")
+        raise
 
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "gs_data.json").write_text(json.dumps(author, ensure_ascii=False))
