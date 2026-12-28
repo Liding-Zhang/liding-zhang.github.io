@@ -8,8 +8,8 @@
 # Site Settings
 title                    : "Liding Zhang"
 description              : "Research Scientist | <br>PhD in Robotics, TUM School of Computation, Information and Technology (CIT)"
-repository               : "github.com/liding-zhang"
-google_scholar_stats_use_cdn : true
+repository               : "Liding-Zhang/liding-zhang.github.io"
+google_scholar_stats_use_cdn : false
 
 # google analytics
 google_analytics_id      :  # get google_analytics_id from https://analytics.google.com/analytics/

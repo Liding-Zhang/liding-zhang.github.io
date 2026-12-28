@@ -1,23 +1,77 @@
-from scholarly import scholarly
-import jsonpickle
+"""Fetch the public Scholar profile once and publish the site's citation data."""
+
 import json
-from datetime import datetime
 import os
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+from urllib.request import urlopen
 
-author: dict = scholarly.search_author_id(os.environ['GOOGLE_SCHOLAR_ID'])
-scholarly.fill(author, sections=['basics', 'indices', 'counts', 'publications'])
-name = author['name']
-author['updated'] = str(datetime.now())
-author['publications'] = {v['author_pub_id']:v for v in author['publications']}
-print(json.dumps(author, indent=2))
-os.makedirs('results', exist_ok=True)
-with open(f'results/gs_data.json', 'w') as outfile:
-    json.dump(author, outfile, ensure_ascii=False)
+import yaml
+from bs4 import BeautifulSoup
 
-shieldio_data = {
-  "schemaVersion": 1,
-  "label": "citations",
-  "message": f"{author['citedby']}",
-}
-with open(f'results/gs_data_shieldsio.json', 'w') as outfile:
-    json.dump(shieldio_data, outfile, ensure_ascii=False)
+ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "google_scholar_crawler" / "results"
+
+
+def parse_profile(html, scholar_id):
+    page = BeautifulSoup(html, "html.parser")
+    name = page.select_one("#gsc_prf_in")
+    rows = page.select("#gsc_rsb_st tbody tr")
+    if not name or len(rows) < 3 or rows[0].td.get_text(strip=True) != "Citations":
+        raise ValueError("No Scholar citation table found, keeping previous data")
+
+    def number(cell):
+        return int(cell.get_text(strip=True).replace(",", ""))
+
+    # The first numeric column is the all-time total, the second is recent.
+    total, hindex, i10index = [number(row.select_one(".gsc_rsb_std")) for row in rows[:3]]
+    if total < 0:
+        raise ValueError("Invalid citation count")
+
+    publications = {}
+    for row in page.select("#gsc_a_b .gsc_a_tr"):
+        title = row.select_one("a.gsc_a_at")
+        if not title:
+            continue
+        paper_id = parse_qs(urlparse(title["href"]).query)["citation_for_view"][0]
+        if not paper_id.startswith(scholar_id + ":"):
+            raise ValueError("Unexpected Scholar profile")
+        count = row.select_one(".gsc_a_ac")
+        publications[paper_id] = {
+            "author_pub_id": paper_id,
+            "bib": {"title": title.get_text(strip=True)},
+            "num_citations": number(count) if count and count.get_text(strip=True) else 0,
+        }
+
+    return {
+        "name": name.get_text(strip=True),
+        "scholar_id": scholar_id,
+        "citedby": total,
+        "hindex": hindex,
+        "i10index": i10index,
+        "publications": publications,
+        "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+
+
+def main():
+    config = yaml.safe_load((ROOT / "_config.yml").read_text())
+    profile = config["author"]["googlescholar"]
+    scholar_id = parse_qs(urlparse(profile).query)["user"][0]
+    with urlopen(profile + "&pagesize=100", timeout=20) as response:
+        author = parse_profile(response.read(), scholar_id)
+
+    RESULTS.mkdir(exist_ok=True)
+    (RESULTS / "gs_data.json").write_text(json.dumps(author, ensure_ascii=False))
+    badge = {"schemaVersion": 1, "label": "citations", "message": str(author["citedby"])}
+    (RESULTS / "gs_data_shieldsio.json").write_text(json.dumps(badge))
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        # Jekyll can render this local snapshot even before the first Actions run.
+        snapshot = {key: author[key] for key in ("citedby", "updated", "scholar_id")}
+        (ROOT / "_data/scholar.json").write_text(json.dumps(snapshot) + "\n")
+    print(f'{author["name"]}: {author["citedby"]} citations at {author["updated"]}')
+
+
+if __name__ == "__main__":
+    main()

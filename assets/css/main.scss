@@ -107,3 +107,46 @@ h1:before, .anchor:before {
     background-color: #00369f;
     font-size: .8em;
 }
+
+.page__content a.scholar-badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: 1px;
+    margin-left: .26em;
+    padding: 0 .68em;
+    border-radius: 5px;
+    box-shadow: 0 0 0 1px #d4e2f5;
+    background: #edf4ff;
+    color: $link-color;
+    font-size: .89em;
+    line-height: 1.55;
+    white-space: nowrap;
+    text-decoration: none;
+
+    &:hover, &:focus {
+        background: #deeafa;
+    }
+
+    i {
+        margin-right: .42em;
+        font-size: .92em;
+    }
+
+    .scholar-badge__count {
+        border-left: 1px solid #bfd0e6;
+        margin-left: .65em;
+        padding-left: .65em;
+        line-height: 1.05;
+
+        strong {
+            font-size: 1.09em;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    @media (max-width: 680px) {
+        display: flex;
+        width: fit-content;
+        margin: 5px 0 2px;
+    }
+}

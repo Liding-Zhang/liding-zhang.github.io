@@ -1,19 +1,52 @@
+{% if site.google_scholar_stats_use_cdn %}
+  {% assign stats_url = "https://cdn.jsdelivr.net/gh/" | append: site.repository | append: "@" %}
+{% else %}
+  {% assign stats_url = "https://raw.githubusercontent.com/" | append: site.repository | append: "/" %}
+{% endif %}
 <script>
-    $(document).ready(function () {
-        {% if site.google_scholar_stats_use_cdn %}
-        var gsDataBaseUrl = 'https://cdn.jsdelivr.net/gh/{{ site.repository }}@'
-        {% else %}
-        var gsDataBaseUrl = 'https://raw.githubusercontent.com/{{ site.repository }}/'
-        {% endif %}
-        $.getJSON(gsDataBaseUrl + "google-scholar-stats/gs_data.json", function (data) {
-            var totalCitation = data['citedby']
-            document.getElementById('total_cit').innerHTML = totalCitation;
-            var citationEles = document.getElementsByClassName('show_paper_citations')
-            Array.prototype.forEach.call(citationEles, element => {
-                var paperId = element.getAttribute('data')
-                var numCitations = data['publications'][paperId]['num_citations']
-                element.innerHTML = '| Citations: ' + numCitations;
-            });
-        });
-    })
+  (() => {
+    const url = "{{ stats_url }}google-scholar-stats/gs_data.json";
+    const total = document.getElementById('total_cit');
+    const snapshot = {{ site.data.scholar | jsonify }};
+    const cacheKey = 'scholar:' + snapshot.scholar_id;
+    let updated = Date.parse(snapshot.updated);
+
+    function render(data) {
+      const timestamp = Date.parse(data?.updated);
+      if (data?.scholar_id !== snapshot.scholar_id || !(timestamp >= updated) ||
+          !Number.isSafeInteger(data.citedby) || data.citedby < 0) return;
+
+      updated = timestamp;
+      if (total) {
+        total.textContent = data.citedby.toLocaleString('en-US');
+        total.closest('a').title = 'Last checked ' + new Date(updated).toLocaleString();
+      }
+      document.querySelectorAll('.show_paper_citations').forEach(element => {
+        const count = data.publications?.[element.getAttribute('data')]?.num_citations;
+        if (Number.isSafeInteger(count) && count >= 0) {
+          element.textContent = '| Citations: ' + count;
+        }
+      });
+      try {
+        const {scholar_id, citedby, updated} = data;
+        localStorage.setItem(cacheKey, JSON.stringify({scholar_id, citedby, updated}));
+      } catch { /* Storage may be disabled. */ }
+    }
+
+    try {
+      render(JSON.parse(localStorage.getItem(cacheKey)));
+    } catch { /* Keep the Jekyll snapshot. */ }
+
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const response = await fetch(url, {cache: 'no-store'});
+        if (response.ok) render(await response.json());
+      } catch { /* Keep the latest successful count while offline. */ }
+    }
+
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    setInterval(refresh, 5 * 60 * 1000);
+  })();
 </script>
