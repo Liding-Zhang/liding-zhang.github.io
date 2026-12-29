@@ -30,9 +30,8 @@ jobs:
       - name: Fetch Scholar profile
         id: fetch
         run: python google_scholar_crawler/main.py
-        continue-on-error: true
       - name: Publish only the generated JSON files
-        if: steps.fetch.outcome == 'success'
+        if: steps.fetch.outputs.updated == 'true'
         run: |
           mv google_scholar_crawler/results/*.json "$RUNNER_TEMP/"
           if git ls-remote --exit-code --heads origin google-scholar-stats; then

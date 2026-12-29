@@ -56,6 +56,13 @@ def parse_profile(html, scholar_id):
     }
 
 
+def set_github_output(name, value):
+    output_path = os.environ.get("GITHUB_OUTPUT")
+    if output_path:
+        with open(output_path, "a", encoding="utf-8") as output_file:
+            output_file.write(f"{name}={value}\n")
+
+
 def main():
     config = yaml.safe_load((ROOT / "_config.yml").read_text())
     profile = config["author"]["googlescholar"]
@@ -70,6 +77,8 @@ def main():
     except (URLError, TimeoutError, ValueError) as error:
         if os.environ.get("GITHUB_ACTIONS") == "true":
             print(f"::warning::Scholar refresh was blocked or unavailable ({error}). Previous data retained.")
+            set_github_output("updated", "false")
+            return 0
         raise
 
     RESULTS.mkdir(exist_ok=True)
@@ -81,6 +90,8 @@ def main():
         snapshot = {key: author[key] for key in ("citedby", "updated", "scholar_id")}
         (ROOT / "_data/scholar.json").write_text(json.dumps(snapshot) + "\n")
     print(f'{author["name"]}: {author["citedby"]} citations at {author["updated"]}')
+    set_github_output("updated", "true")
+    return 0
 
 
 if __name__ == "__main__":
