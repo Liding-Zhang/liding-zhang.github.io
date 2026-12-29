@@ -1,59 +1,87 @@
-"""Fetch the public Scholar profile once and publish the site's citation data."""
+"""Fetch Google Scholar author metrics through the SerpAPI author endpoint."""
 
 import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import URLError
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 import yaml
-from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "google_scholar_crawler" / "results"
+SERPAPI_URL = "https://serpapi.com/search.json"
 
 
-def parse_profile(html, scholar_id):
-    page = BeautifulSoup(html, "html.parser")
-    name = page.select_one("#gsc_prf_in")
-    rows = page.select("#gsc_rsb_st tbody tr")
-    if not name or len(rows) < 3 or rows[0].td.get_text(strip=True) != "Citations":
-        raise ValueError("No Scholar citation table found, keeping previous data")
+def parse_serpapi_profile(payload, scholar_id):
+    """Convert a SerpAPI Google Scholar author response to the site's data schema."""
+    if payload.get("error"):
+        raise ValueError(f"SerpAPI error: {payload['error']}")
 
-    def number(cell):
-        return int(cell.get_text(strip=True).replace(",", ""))
+    response_id = payload.get("search_parameters", {}).get("author_id")
+    if response_id != scholar_id:
+        raise ValueError("SerpAPI response did not match the configured Scholar profile")
 
-    # The first numeric column is the all-time total, the second is recent.
-    total, hindex, i10index = [number(row.select_one(".gsc_rsb_std")) for row in rows[:3]]
-    if total < 0:
-        raise ValueError("Invalid citation count")
+    name = payload.get("author", {}).get("name")
+    table = payload.get("cited_by", {}).get("table", [])
+    if not name or len(table) < 3:
+        raise ValueError("SerpAPI response is missing the Scholar author metrics")
+
+    metrics = {}
+    for row in table:
+        for key, value in row.items():
+            if isinstance(value, dict) and "all" in value:
+                metrics[key] = value["all"]
+
+    required = ("citations", "h_index", "i10_index")
+    if any(not isinstance(metrics.get(key), int) or metrics[key] < 0 for key in required):
+        raise ValueError("SerpAPI response contains invalid Scholar metrics")
 
     publications = {}
-    for row in page.select("#gsc_a_b .gsc_a_tr"):
-        title = row.select_one("a.gsc_a_at")
-        if not title:
+    for article in payload.get("articles", []):
+        paper_id = article.get("citation_id")
+        title = article.get("title")
+        if not paper_id or not title or not paper_id.startswith(scholar_id + ":"):
             continue
-        paper_id = parse_qs(urlparse(title["href"]).query)["citation_for_view"][0]
-        if not paper_id.startswith(scholar_id + ":"):
-            raise ValueError("Unexpected Scholar profile")
-        count = row.select_one(".gsc_a_ac")
+        cited_by = article.get("cited_by", {}).get("value", 0)
+        if not isinstance(cited_by, int) or cited_by < 0:
+            cited_by = 0
         publications[paper_id] = {
             "author_pub_id": paper_id,
-            "bib": {"title": title.get_text(strip=True)},
-            "num_citations": number(count) if count and count.get_text(strip=True) else 0,
+            "bib": {"title": title},
+            "num_citations": cited_by,
         }
 
     return {
-        "name": name.get_text(strip=True),
+        "name": name,
         "scholar_id": scholar_id,
-        "citedby": total,
-        "hindex": hindex,
-        "i10index": i10index,
+        "citedby": metrics["citations"],
+        "hindex": metrics["h_index"],
+        "i10index": metrics["i10_index"],
         "publications": publications,
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+
+
+def fetch_profile(api_key, scholar_id):
+    """Request one structured author profile from SerpAPI."""
+    query = urlencode(
+        {
+            "engine": "google_scholar_author",
+            "author_id": scholar_id,
+            "hl": "en",
+            "num": 100,
+            "api_key": api_key,
+        }
+    )
+    request = Request(
+        f"{SERPAPI_URL}?{query}",
+        headers={"Accept": "application/json", "User-Agent": "ScholarCitationBadge/1.0"},
+    )
+    with urlopen(request, timeout=30) as response:
+        return parse_serpapi_profile(json.loads(response.read()), scholar_id)
 
 
 def set_github_output(name, value):
@@ -63,36 +91,50 @@ def set_github_output(name, value):
             output_file.write(f"{name}={value}\n")
 
 
+def skip_refresh(message):
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning::{message}. Previous data retained.")
+        set_github_output("updated", "false")
+        return 0
+    raise RuntimeError(message)
+
+
 def main():
-    config = yaml.safe_load((ROOT / "_config.yml").read_text())
+    api_key = os.environ.get("SERPAPI_API_KEY")
+    if not api_key:
+        return skip_refresh("SERPAPI_API_KEY is not configured")
+
+    config = yaml.safe_load((ROOT / "_config.yml").read_text(encoding="utf-8"))
     profile = config["author"]["googlescholar"]
     scholar_id = parse_qs(urlparse(profile).query)["user"][0]
-    request = Request(profile + "&pagesize=100", headers={
-        "User-Agent": "ScholarCitationBadge/1.0 (+https://liding-zhang.github.io/)",
-        "Accept-Language": "en",
-    })
     try:
-        with urlopen(request, timeout=20) as response:
-            author = parse_profile(response.read(), scholar_id)
-    except (URLError, TimeoutError, ValueError) as error:
-        if os.environ.get("GITHUB_ACTIONS") == "true":
-            print(f"::warning::Scholar refresh was blocked or unavailable ({error}). Previous data retained.")
-            set_github_output("updated", "false")
-            return 0
-        raise
+        author = fetch_profile(api_key, scholar_id)
+    except (URLError, TimeoutError, ValueError, json.JSONDecodeError) as error:
+        return skip_refresh(f"SerpAPI Scholar refresh failed ({error})")
 
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "gs_data.json").write_text(json.dumps(author, ensure_ascii=False))
-    badge = {"schemaVersion": 1, "label": "citations", "message": str(author["citedby"])}
-    (RESULTS / "gs_data_shieldsio.json").write_text(json.dumps(badge))
+    (RESULTS / "gs_data.json").write_text(
+        json.dumps(author, ensure_ascii=False), encoding="utf-8"
+    )
+    badge = {
+        "schemaVersion": 1,
+        "label": "citations",
+        "message": str(author["citedby"]),
+    }
+    (RESULTS / "gs_data_shieldsio.json").write_text(
+        json.dumps(badge), encoding="utf-8"
+    )
     if os.environ.get("GITHUB_ACTIONS") != "true":
-        # Jekyll can render this local snapshot even before the first Actions run.
-        snapshot = {key: author[key] for key in ("citedby", "updated", "scholar_id")}
-        (ROOT / "_data/scholar.json").write_text(json.dumps(snapshot) + "\n")
+        snapshot = {
+            key: author[key] for key in ("citedby", "updated", "scholar_id")
+        }
+        (ROOT / "_data/scholar.json").write_text(
+            json.dumps(snapshot) + "\n", encoding="utf-8"
+        )
     print(f'{author["name"]}: {author["citedby"]} citations at {author["updated"]}')
     set_github_output("updated", "true")
     return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
