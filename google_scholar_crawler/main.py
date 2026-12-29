@@ -131,7 +131,11 @@ def main():
         (ROOT / "_data/scholar.json").write_text(
             json.dumps(snapshot) + "\n", encoding="utf-8"
         )
-    print(f'{author["name"]}: {author["citedby"]} citations at {author["updated"]}')
+    print(
+        f'{author["name"]}: {author["citedby"]} citations, '
+        f'h-index {author["hindex"]}, i10-index {author["i10index"]} '
+        f'at {author["updated"]}'
+    )
     set_github_output("updated", "true")
     return 0
 
