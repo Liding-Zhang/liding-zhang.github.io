@@ -69,7 +69,7 @@ def main():
             author = parse_profile(response.read(), scholar_id)
     except (URLError, TimeoutError, ValueError) as error:
         if os.environ.get("GITHUB_ACTIONS") == "true":
-            print(f"::error::Scholar refresh failed ({error}). Previous data retained.")
+            print(f"::warning::Scholar refresh was blocked or unavailable ({error}). Previous data retained.")
         raise
 
     RESULTS.mkdir(exist_ok=True)
