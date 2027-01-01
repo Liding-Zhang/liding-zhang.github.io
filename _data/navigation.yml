@@ -1,18 +1,4 @@
-# main links links
 main:
-  - title: "CV"
-    title_zh: "简历"
-    children:
-      - title: "English"
-        lang: en
-        url: "/files/Liding_Zhang_CV_EN.pdf"
-      - title: "中文"
-        lang: zh-Hans
-        url: "/files/Liding_Zhang_CV_CN.pdf"
-
-  # - title: "About Me"
-  #   url: "/#about-me"
-
   - title: "News"
     title_zh: "动态"
     url: "/#-news"
@@ -29,9 +15,10 @@ main:
     title_zh: "学术服务"
     url: "/#-community-services"
 
-
-  # - title: "Invited Talks"
-  #   url: "/#-invited-talks"
-
-  # - title: "Internships"
-  #   url: "/#-internships"
+cv:
+  - title: "English"
+    lang: en
+    url: "/files/Liding_Zhang_CV_EN.pdf"
+  - title: "中文"
+    lang: zh-Hans
+    url: "/files/Liding_Zhang_CV_CN.pdf"
