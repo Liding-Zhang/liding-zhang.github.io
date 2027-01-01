@@ -50,3 +50,24 @@ jobs:
           git add gs_data.json gs_data_shieldsio.json
           git commit -m "Update Scholar citations"
           git push origin HEAD:google-scholar-stats
+      - name: Update the Scholar snapshot on main
+        if: steps.fetch.outputs.updated == 'true'
+        run: |
+          git fetch --depth=1 origin main
+          git switch --detach FETCH_HEAD
+          python - "$RUNNER_TEMP/gs_data.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          profile = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          snapshot = {key: profile[key] for key in ("citedby", "updated", "scholar_id")}
+          Path("_data/scholar.json").write_text(json.dumps(snapshot) + "\n", encoding="utf-8")
+          PY
+          git add _data/scholar.json
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit --author="Liding Zhang <118539052+Liding-Zhang@users.noreply.github.com>" \
+            -m "Refresh Google Scholar citation snapshot"
+          git push origin HEAD:main
