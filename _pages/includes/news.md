@@ -1,4 +1,5 @@
 # 🔥 News
+- *2027.01*: 🚀🚀 <b>“Trending Robotics”</b> is now live! Discover trending open-source robotics projects, research papers, and software releases, updated daily. [[Website](https://liding-zhang.github.io/trending-robotics/)] [[GitHub](https://github.com/Liding-Zhang/trending-robotics)]
 - *2026.02*: 📃📃 <b>"Call for Papers - Special Issue"</b>, Springer Nature - Journal of Intelligent & Robotic Systems on Topic <u>
 "Robotic Autonomy in Uncertain and Dynamic Environments"</u> [[FLYER](/files/JINT_Flyer.pdf)].
 - *2026.01*: 💥💥 <b>"Best Paper Award"</b>, 2025 Eswell - [Best Paper of the Year](/files/BIROB_BestPaper.pdf) Awarded by Prof.Dr. Max Q.-H. Meng, Editor-in-Chief.
