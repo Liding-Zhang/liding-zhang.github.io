@@ -1,4 +1,4 @@
-<img src="files/gif/{{ include.name }}.gif"
-     width="{{ include.width }}" height="{{ include.height }}"
-     alt="{{ include.alt | escape }}" data-zh-alt="{{ include.zh_alt | default: include.alt | escape }}" decoding="async"
-     {% if include.first_row %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+<video class="project-demo" muted loop playsinline preload="none"
+       poster="files/demos/{{ include.name }}.webp" data-src="files/demos/{{ include.name }}.mp4"
+       width="{{ include.width }}" height="{{ include.height }}"
+       aria-label="{{ include.alt | escape }}" data-zh-alt="{{ include.zh_alt | default: include.alt | escape }}"></video>

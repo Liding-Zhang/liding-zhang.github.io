@@ -8,9 +8,10 @@
     document.title = chinese ? '张立鼎 | 个人主页' : englishTitle;
     toggle.title = chinese ? 'Switch to English' : '切换到中文';
     toggle.setAttribute('aria-label', toggle.title);
-    document.querySelectorAll('[data-zh-alt]').forEach(image => {
-      image.dataset.enAlt ||= image.alt;
-      image.alt = chinese ? image.dataset.zhAlt : image.dataset.enAlt;
+    document.querySelectorAll('[data-zh-alt]').forEach(media => {
+      const attr = media.matches('video') ? 'aria-label' : 'alt';
+      media.dataset.enAlt ||= media.getAttribute(attr);
+      media.setAttribute(attr, chinese ? media.dataset.zhAlt : media.dataset.enAlt);
     });
   }
 
@@ -18,8 +19,8 @@
     // Match the same heading, paragraph or list item after the text reflows.
     const top = document.querySelector('.masthead').offsetHeight;
     const content = document.querySelector('.page__content');
-    const blocks = content.querySelectorAll(':scope > p, h1, h2, li, .demo-item, .paper-box, .pdf-link');
-    const anchor = window.scrollY > 0 && Array.from(blocks).find(el => {
+    const blocks = content?.querySelectorAll(':scope > p, h1, h2, li, .demo-item, .paper-box, .pdf-link');
+    const anchor = blocks && window.scrollY > 0 && Array.from(blocks).find(el => {
       // Heading boxes include a spacer for the sticky navigation.
       const label = el.matches('h1') && el.querySelector(root.lang === 'en' ? '.lang-en' : '.lang-zh');
       const y = (label || el).getBoundingClientRect().top;
@@ -39,4 +40,6 @@
 
   updateLabels();
   toggle.hidden = false;
+  // The navigation is interactive before the profile and demos finish parsing.
+  document.addEventListener('DOMContentLoaded', updateLabels);
 })();

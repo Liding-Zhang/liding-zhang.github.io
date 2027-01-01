@@ -7,7 +7,10 @@
 <meta name="msapplication-TileImage" content="images/mstile-144x144.png?v=M44lzPylqQ">
 <meta name="msapplication-config" content="images/browserconfig.xml?v=M44lzPylqQ">
 <meta name="theme-color" content="#ffffff">
+{% assign profile = site.data.authors[page.author] | default: site.author %}
+{% if profile.dblp or profile.pubmed or profile.orcid or profile.impactstory %}
 <link rel="stylesheet" href="assets/css/academicons.css"/>
+{% endif %}
 
 {% if page.mathjax %}
 <script type="text/x-mathjax-config"> MathJax.Hub.Config({ TeX: { equationNumbers: { autoNumber: "all" } } }); </script>

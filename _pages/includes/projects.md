@@ -15,17 +15,14 @@
 }
 
 .demo-grid .demo-item {
-  position: relative;
-  width: 100%;
-  padding-top: 56.25%; /* 16:9 高宽比 */
+  min-width: 0;
 }
 
-.demo-grid .demo-item img {
-  position: absolute;
-  top: 0;
-  left: 0;
+.project-demo {
+  display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
@@ -38,15 +35,15 @@
 
 <div class="demo-grid">
   <div class="demo-item">
-    {% include project-animation.html name="central" width="600" height="338" alt="Small demo section at AI.BAY conference" zh_alt="AI.BAY 大会开幕式上的机器人演示" first_row=true %}
+    {% include project-animation.html name="central" width="600" height="338" alt="Small demo section at AI.BAY conference" zh_alt="AI.BAY 大会开幕式上的机器人演示" %}
     <p><span class="lang-en">Small demo section in <u>AI.BAY</u> conference opening at the Deutsches Museum in Munich</span><span class="lang-zh">在慕尼黑德意志博物馆举行的 <u>AI.BAY</u> 大会开幕式上演示机器人系统</span></p>
   </div>
   <div class="demo-item">
-    {% include project-animation.html name="collective" width="600" height="338" alt="Collective Learning demonstration at an ICRA talk" zh_alt="ICRA 报告中的集体学习演示" first_row=true %}
+    {% include project-animation.html name="collective" width="600" height="338" alt="Collective Learning demonstration at an ICRA talk" zh_alt="ICRA 报告中的集体学习演示" %}
     <p><span class="lang-en">Collaborating with <a href="https://www.leopoldina.org/mitgliederverzeichnis/mitglieder/member/Member/show/sami-haddadin/" target="_blank"><b>Prof. Sami Haddadin</b></a> to present Collective Learning at ICRA talk</span><span class="lang-zh">与 <a href="https://www.leopoldina.org/mitgliederverzeichnis/mitglieder/member/Member/show/sami-haddadin/" target="_blank"><b>Sami Haddadin</b></a> 教授在 ICRA 报告中共同演示集体学习</span></p>
   </div>
   <div class="demo-item">
-    {% include project-animation.html name="gearbox" width="600" height="338" alt="Robot manipulator assembling a gearbox transmission" zh_alt="机械臂组装变速箱" first_row=true %}
+    {% include project-animation.html name="gearbox" width="600" height="338" alt="Robot manipulator assembling a gearbox transmission" zh_alt="机械臂组装变速箱" %}
     <p><span class="lang-en">Robot manipulator assembling a gearbox transmission using multiple tools</span><span class="lang-zh">机械臂使用多种工具组装变速箱</span></p>
   </div>
   <div class="demo-item">
