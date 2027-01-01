@@ -6,7 +6,20 @@
         <ul class="visible-links">
           <li class="masthead__menu-item masthead__menu-item--lg masthead__menu-home-item"><a href="#about-me">About Me</a></li>
           {% for link in site.data.navigation.main %}
-            <li class="masthead__menu-item"><a href="{{ domain }}{{ link.url }}">{{ link.title }}</a></li>
+            <li class="masthead__menu-item">
+              {% if link.children %}
+                <details class="nav-dropdown">
+                  <summary>{{ link.title }}</summary>
+                  <div class="nav-dropdown__links">
+                    {% for child in link.children %}
+                      <a href="{{ domain }}{{ child.url }}" lang="{{ child.lang }}" hreflang="{{ child.lang }}" target="_blank" rel="noopener">{{ child.title }}</a>
+                    {% endfor %}
+                  </div>
+                </details>
+              {% else %}
+                <a href="{{ domain }}{{ link.url }}">{{ link.title }}</a>
+              {% endif %}
+            </li>
           {% endfor %}
         </ul>
         <ul class="hidden-links hidden"></ul>

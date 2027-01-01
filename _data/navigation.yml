@@ -1,10 +1,13 @@
 # main links links
 main:
-  - title: "CV_EN"
-    url: "/files/Liding_Zhang_CV_EN.pdf"
-
-  - title: "CV_中文"
-    url: "/files/Liding_Zhang_CV_CN.pdf"
+  - title: "CV"
+    children:
+      - title: "English"
+        lang: en
+        url: "/files/Liding_Zhang_CV_EN.pdf"
+      - title: "中文"
+        lang: zh-Hans
+        url: "/files/Liding_Zhang_CV_CN.pdf"
 
   # - title: "About Me"
   #   url: "/#about-me"
