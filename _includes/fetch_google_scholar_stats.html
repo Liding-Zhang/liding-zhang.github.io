@@ -11,6 +11,15 @@
     const cacheKey = 'scholar:' + snapshot.scholar_id;
     let updated = Date.parse(snapshot.updated);
 
+    function updateTooltip() {
+      if (!total) return;
+      const lang = document.documentElement.lang;
+      const label = lang === 'zh-Hans' ? '上次更新于 ' : 'Last checked ';
+      total.closest('a').title = label + new Date(updated).toLocaleString(lang);
+    }
+    updateTooltip();
+    new MutationObserver(updateTooltip).observe(document.documentElement, {attributeFilter: ['lang']});
+
     function render(data) {
       const timestamp = Date.parse(data?.updated);
       if (data?.scholar_id !== snapshot.scholar_id || !(timestamp >= updated) ||
@@ -19,7 +28,7 @@
       updated = timestamp;
       if (total) {
         total.textContent = data.citedby.toLocaleString('en-US');
-        total.closest('a').title = 'Last checked ' + new Date(updated).toLocaleString();
+        updateTooltip();
       }
       document.querySelectorAll('.show_paper_citations').forEach(element => {
         const count = data.publications?.[element.getAttribute('data')]?.num_citations;

@@ -1,4 +1,4 @@
 <img src="files/gif/{{ include.name }}.gif"
      width="{{ include.width }}" height="{{ include.height }}"
-     alt="{{ include.alt | escape }}" decoding="async"
+     alt="{{ include.alt | escape }}" data-zh-alt="{{ include.zh_alt | default: include.alt | escape }}" decoding="async"
      {% if include.first_row %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>

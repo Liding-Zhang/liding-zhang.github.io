@@ -16,7 +16,7 @@
   &__inner-wrap {
     @include container;
     @include clearfix;
-    padding: .5em;
+    padding: .5em 1em;
     font-family: $sans-serif-narrow;
 
     @include breakpoint($x-large) {
@@ -34,6 +34,14 @@
 }
 
 .masthead__menu {
+  display: grid;
+  grid-template-columns: 75px minmax(0, 1fr) 75px;
+  align-items: center;
+
+  @include breakpoint($large) {
+    // Match the sidebar grid even when the portrait is narrower than its cap.
+    grid-template-columns: span(2 of 12) minmax(0, 1fr) span(2 of 12);
+  }
 
   ul {
     margin: 0;
@@ -43,22 +51,57 @@
   }
 }
 
-.masthead__menu-home-item {
-  @include breakpoint($medium) {
-    display: block !important;
-  }
-  display: none !important;
-}
-
 .masthead__menu-item {
-  display: block;
-  list-style-type: none;
   white-space: nowrap;
+}
 
-  &--lg {
-    padding-right: 2em;
-    font-weight: 700;
+.masthead__home, .language-toggle {
+  color: $masthead-link-color;
+
+  &:hover, &:focus-visible {
+    color: $link-color;
   }
 }
 
+.masthead__home {
+  max-width: $avatar-width;
+  text-align: center;
+  font-weight: bold;
+  white-space: nowrap;
+  padding: 0.5rem 0;
+}
 
+.language-toggle {
+  justify-self: center;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+
+  svg { display: block; }
+  &:hover, &:focus-visible { background: #edf4ff; }
+}
+
+// Phones show the section links and the language control in a single row.
+@media (max-width: $small) {
+  .masthead__inner-wrap { padding: 0.25rem; }
+  .masthead__menu { grid-template-columns: minmax(0, 1fr) 44px; }
+  .masthead__home { display: none; }
+}
+
+html[lang="en"] .lang-zh,
+html[lang="zh-Hans"] .lang-en {
+  display: none;
+}
+
+html[lang="zh-Hans"] .page__content {
+  line-height: 1.7;
+}
+
+// Measure the final text layout without the theme's line-height transition.
+.language-switching .page__content * {
+  transition: none;
+}

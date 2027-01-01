@@ -1,6 +1,7 @@
 # main links links
 main:
   - title: "CV"
+    title_zh: "简历"
     children:
       - title: "English"
         lang: en
@@ -13,15 +14,19 @@ main:
   #   url: "/#about-me"
 
   - title: "News"
+    title_zh: "动态"
     url: "/#-news"
 
   - title: "Projects"
+    title_zh: "项目"
     url: "/#-selected-projects"
 
   - title: "Publications"
+    title_zh: "论文"
     url: "/#-selected-publications"
 
   - title: "Services"
+    title_zh: "学术服务"
     url: "/#-community-services"
 
 
