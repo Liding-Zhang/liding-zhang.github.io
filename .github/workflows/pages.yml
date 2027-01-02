@@ -66,7 +66,17 @@ jobs:
           dir="$RUNNER_TEMP/approved-pdfs"
           mkdir "$dir"
           for name in Liding_Zhang_CV_CN.pdf Liding_Zhang_CV_EN.pdf Liding_Zhang_Publication_List.pdf; do
-            get "$name" -H 'Accept: application/vnd.github.raw+json' "$api/contents/pdf/$name?ref=$rev" > "$dir/$name"
+            # Stream binary data without parsing it as an API response. Never
+            # forward the private Authorization header to a redirect target.
+            code=$(curl --silent --show-error --max-time 60 --retry 2 \
+              --header @- --header 'Accept: application/vnd.github.raw+json' \
+              --output "$dir/$name" --write-out '%{http_code}' \
+              "https://api.github.com/$api/contents/pdf/$name?ref=$rev" \
+              <<< "Authorization: Bearer $GH_TOKEN")
+            if [[ "$code" != 200 ]]; then
+              echo "::error::Download failed for $name (HTTP $code)."
+              exit 1
+            fi
             if [[ "$(head -c 5 "$dir/$name")" != '%PDF-' ]] || ! tail -c 1024 "$dir/$name" | grep -a '%%EOF' >/dev/null; then
               echo "::error::Invalid or incomplete PDF received for $name."
               exit 1
