@@ -43,18 +43,40 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          : "${GH_TOKEN:?Set ACADEMIC_PDF_READ_TOKEN in the homepage repository}"
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo "::error::Set ACADEMIC_PDF_READ_TOKEN in the homepage repository's Actions secrets."
+            exit 1
+          fi
           api=repos/Liding-Zhang/academic-documents
-          rev=$(gh api "$api/git/ref/heads/published-pdfs" --jq .object.sha)
-          [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+          # Show the failing operation and HTTP status without publishing private responses.
+          get() {
+            local operation="$1" status
+            shift
+            if ! gh api "$@" 2>"$RUNNER_TEMP/pdf-api-error"; then
+              status=$(grep -Eo 'HTTP [0-9]{3}' "$RUNNER_TEMP/pdf-api-error" | tail -1 || true)
+              echo "::error::Cannot read $operation (${status:-request failed}). Check the read token, selected repository and Contents permission." >&2
+              return 1
+            fi
+          }
+          rev=$(get "publication branch" "$api/git/ref/heads/published-pdfs" --jq .object.sha)
+          if [[ ! "$rev" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid publication branch response."
+            exit 1
+          fi
           dir="$RUNNER_TEMP/approved-pdfs"
           mkdir "$dir"
           for name in Liding_Zhang_CV_CN.pdf Liding_Zhang_CV_EN.pdf Liding_Zhang_Publication_List.pdf; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/pdf/$name?ref=$rev" > "$dir/$name"
-            test "$(head -c 5 "$dir/$name")" = '%PDF-'
-            tail -c 1024 "$dir/$name" | grep -a '%%EOF' >/dev/null
+            get "$name" -H 'Accept: application/vnd.github.raw+json' "$api/contents/pdf/$name?ref=$rev" > "$dir/$name"
+            if [[ "$(head -c 5 "$dir/$name")" != '%PDF-' ]] || ! tail -c 1024 "$dir/$name" | grep -a '%%EOF' >/dev/null; then
+              echo "::error::Invalid or incomplete PDF received for $name."
+              exit 1
+            fi
           done
-          test "$(gh api "$api/git/ref/heads/published-pdfs" --jq .object.sha)" = "$rev"
+          latest=$(get "publication branch" "$api/git/ref/heads/published-pdfs" --jq .object.sha)
+          if [[ "$latest" != "$rev" ]]; then
+            echo "::error::The publication branch changed during download. Rebuild with the latest PDFs."
+            exit 1
+          fi
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: checkout
