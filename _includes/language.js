@@ -33,9 +33,6 @@
     updateLabels();
     if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
     root.classList.remove('language-switching');
-    try {
-      localStorage.setItem('homepage-language', root.lang);
-    } catch { /* The current page still switches when storage is disabled. */ }
   });
 
   updateLabels();

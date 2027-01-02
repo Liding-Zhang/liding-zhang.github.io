@@ -8,9 +8,6 @@
 
 <script>
   document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, '') + ' js ';
-  try {
-    if (localStorage.getItem('homepage-language') === 'zh-Hans') document.documentElement.lang = 'zh-Hans';
-  } catch { /* Use English if storage is unavailable. */ }
 </script>
 
 <!-- For all browsers -->
