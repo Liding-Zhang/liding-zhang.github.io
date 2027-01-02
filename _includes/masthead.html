@@ -4,7 +4,12 @@
       <a class="masthead__home" href="#about-me" target="_self" aria-current="location">{% include bilingual.html en="About Me" zh="关于我" %}</a>
       <ul class="masthead__links">
         {% for link in site.data.navigation.main %}
-          <li><a href="{{ domain }}{{ link.url }}" target="_self">{% include bilingual.html en=link.title zh=link.title_zh %}</a></li>
+          {% if page.url == "/" %}
+            {% assign href = link.url | remove_first: "/" %}
+          {% else %}
+            {% assign href = link.url | prepend: domain %}
+          {% endif %}
+          <li><a href="{{ href }}" target="_self">{% include bilingual.html en=link.title zh=link.title_zh %}</a></li>
         {% endfor %}
       </ul>
       <div class="masthead__tools">

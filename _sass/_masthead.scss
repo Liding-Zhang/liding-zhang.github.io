@@ -29,6 +29,11 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  // Keep reading-position adjustments instant when switching languages.
+  html:not(.language-switching) { scroll-behavior: smooth; }
+}
+
 /* Section headings already have a 2em spacer. Leave room below the sticky bar. */
 .page__content h1[id] { scroll-margin-top: 32px; }
 
