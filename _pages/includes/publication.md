@@ -7,7 +7,7 @@
   </picture>
 
   <!-- 悬浮在图片上的 PDF 链接 -->
-  <a href="/files/Liding_Zhang_Publication_List.pdf" target="_blank" class="pdf-link"
+  <a href="{% if jekyll.environment == 'development' %}https://liding-zhang.github.io{% endif %}/files/Liding_Zhang_Publication_List.pdf" target="_blank" class="pdf-link"
      style="position: absolute; top: 1%; left: 0;
             background: rgba(230,245,244,0.9);
             padding: 0.4em 0.8em;

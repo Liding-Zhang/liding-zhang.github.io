@@ -1,0 +1,112 @@
+name: Build and deploy the homepage
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [academic-pdfs-ready]
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: homepage-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Liding-Zhang/liding-zhang.github.io' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      publish: ${{ steps.source.outputs.publish }}
+      revision: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - name: Check Pages publishing source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          case "$mode" in
+            workflow) echo 'publish=true' >> "$GITHUB_OUTPUT" ;;
+            legacy) echo 'Build only while Pages publishes from a branch.' >> "$GITHUB_STEP_SUMMARY" ;;
+            *) echo "::error::Unknown Pages source"; exit 1 ;;
+          esac
+
+      # Fetch before checkout. No site code runs with the private read token.
+      - name: Fetch the three approved PDFs at one revision
+        env:
+          GH_TOKEN: ${{ secrets.ACADEMIC_PDF_READ_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${GH_TOKEN:?Set ACADEMIC_PDF_READ_TOKEN in the homepage repository}"
+          api=repos/Liding-Zhang/academic-documents
+          rev=$(gh api "$api/git/ref/heads/published-pdfs" --jq .object.sha)
+          [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+          dir="$RUNNER_TEMP/approved-pdfs"
+          mkdir "$dir"
+          for name in Liding_Zhang_CV_CN.pdf Liding_Zhang_CV_EN.pdf Liding_Zhang_Publication_List.pdf; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/pdf/$name?ref=$rev" > "$dir/$name"
+            test "$(head -c 5 "$dir/$name")" = '%PDF-'
+            tail -c 1024 "$dir/$name" | grep -a '%%EOF' >/dev/null
+          done
+          test "$(gh api "$api/git/ref/heads/published-pdfs" --jq .object.sha)" = "$rev"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        id: checkout
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Include PDFs only in the deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s _site/index.html
+          test ! -L _site
+          test ! -L _site/files
+          test -d _site/files
+          # The Jekyll container can create this directory as root.
+          if [[ ! -w _site/files ]]; then
+            sudo chown --no-dereference "$(id -u):$(id -g)" _site/files
+          fi
+          for name in Liding_Zhang_CV_CN.pdf Liding_Zhang_CV_EN.pdf Liding_Zhang_Publication_List.pdf; do
+            grep -Fq "/files/$name" _site/index.html
+            dst="_site/files/$name"
+            test ! -L "$dst"
+            install -T -m 0644 "$RUNNER_TEMP/approved-pdfs/$name" "$dst"
+            cmp "$RUNNER_TEMP/approved-pdfs/$name" "$dst"
+            sha256sum "$dst" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reject an outdated homepage build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ needs.build.outputs.revision }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$REVISION"
+      - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        id: deployment

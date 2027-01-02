@@ -4,3 +4,7 @@ _site/
 .sass-cache/
 push.sh
 .DS_Store
+# Supplied by the Pages build.
+/files/Liding_Zhang_CV_CN.pdf
+/files/Liding_Zhang_CV_EN.pdf
+/files/Liding_Zhang_Publication_List.pdf

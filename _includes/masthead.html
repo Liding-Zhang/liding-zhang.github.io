@@ -17,7 +17,7 @@
           <summary>{% include bilingual.html en="CV" zh="简历" %}</summary>
           <div class="nav-dropdown__links">
             {% for child in site.data.navigation.cv %}
-              <a href="{{ domain }}{{ child.url }}" lang="{{ child.lang }}" hreflang="{{ child.lang }}" target="_blank" rel="noopener">{{ child.title }}</a>
+              <a href="{% if jekyll.environment == 'development' %}https://liding-zhang.github.io{% else %}{{ domain }}{% endif %}{{ child.url }}" lang="{{ child.lang }}" hreflang="{{ child.lang }}" target="_blank" rel="noopener">{{ child.title }}</a>
             {% endfor %}
           </div>
         </details>
